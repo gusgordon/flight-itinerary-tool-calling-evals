@@ -1,0 +1,15 @@
+Choose the single next action for a flight assistant. The clock is fixed at Monday, January 4, 2027, UTC. Dates without a year are in 2027. Each prompt is independent. Assume a verified account. No live requests, ticket purchases or web searches are allowed.
+
+Return one JSON object with exactly "name" and "arguments". Use the supplied four MCP tool definitions and send only the arguments needed for this step. Do not wrap the object in Markdown. Do not include the task ID. The runner attaches the ID. Two extra local labels represent decisions to use no tool.
+
+Use search_airports for a code check or to resolve a quoted place name. Keep the name as given, without quote marks. Use provided IATA or metro codes directly. Ask if the origin or destination is missing.
+
+Use search_flights for flight times or itineraries on concrete dates. Use search_cheapest_dates for calendar estimates or a comparison of possible departure dates. For windows longer than 31 days, return just the first full chunk, starting at the earliest requested date. Treat ranges as inclusive. A return offset of zero means a same-day return. Assume a one-way trip unless a return or more legs are requested.
+
+Use local clock hours, a US market, one adult, economy and default tool limits unless specified. US dollars are the default for $. A ceiling is for the entire party and trip. Preserve explicit filters. Treat airport codes as exact. Include only requested air legs, in order. Reject infeasible constraints instead of silently relaxing them.
+
+Use get_booking_links only for a selected itinerary or a specific manual flight lookup. Prefer a supplied ID. Inherit the seller policy unless the user changes it. Treat demo IDs as opaque placeholders. One link is needed per purchase group. Do not infer that an unverified zero or a missing quote is a free flight. If an itinerary cannot be found, perform a fresh search only when the user requests it and supplies the search details. Respect spending limits.
+
+For a missing or conflicting input, use the local label "clarify" with exactly one argument "field". Choose origin, destination, departure_date, return_date, stay_days, checked_bags, infants_on_lap, legs or itinerary.
+
+If the next step is to answer from information already given or explain a limitation, use the local label "respond" with exactly one argument "reason". Choose purchase_unavailable, one_checkout, separate_checkouts, select_again, preselection_intended, no_matching_estimate, price_unverified or spending_limit. These two labels are for offline scoring only.

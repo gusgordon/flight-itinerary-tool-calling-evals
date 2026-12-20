@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flight tool-calling evals · 100 paired test cases for travel agents</title>
+  <meta name="description" content="Test a flight assistant on 50 pairs of traveler requests. Browse expected MCP calls and REST examples or score a JSONL run locally. Free synthetic dataset from Ignav.">
+  <link rel="canonical" href="https://gusgordon.github.io/flight-itinerary-tool-calling-evals/">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "Flight itinerary tool-calling evals",
+    "version": "1.0.0",
+    "description": "100 synthetic next-action decisions in 50 pairs with expected arguments, explanations and offline evaluation code. Includes flight searches, fare calendars, airport lookups and booking handoff.",
+    "url": "https://gusgordon.github.io/flight-itinerary-tool-calling-evals/",
+    "creator": {"@type": "Organization", "name": "Ignav", "url": "https://ignav.com/"},
+    "license": "https://opensource.org/license/mit",
+    "isAccessibleForFree": true,
+    "distribution": {"@type":"DataDownload", "encodingFormat":"application/x-ndjson", "contentUrl":"https://gusgordon.github.io/flight-itinerary-tool-calling-evals/cases.jsonl"}
+  }
+  </script>
+</head>
+<body>
+  <a href="#casebook" class="skip">Skip to examples</a>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="https://ignav.com/"><img width="30" height="30" alt="" src="mark.svg">Ignav</a>
+      <nav aria-label="Main">
+        <a href="#casebook">Cases</a><a href="#score">Score a run</a><a href="#method">Method</a>
+      </nav>
+      <a class="source" href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div>
+        <h1>Flight tool-calling evals</h1>
+        <p>100 traveler requests in 50 pairs. Change one detail and see how a flight assistant’s next step should change.</p>
+        <div class="actions">
+          <a class="primary" href="cases.jsonl" download="flight-cases.jsonl"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Download JSONL</a>
+          <a href="tools.json">Tool schemas</a>
+          <a href="protocol.txt">Test instructions</a>
+        </div>
+      </div>
+      <img class="route" src="path.svg" width="430" height="170" alt="">
+    </section>
+
+    <p class="wrap" id="loading" role="status" hidden>Loading the interactive examples…</p>
+    <noscript><p class="wrap">Enable JavaScript for the case browser. You can still download the dataset or read the method below.</p></noscript>
+    <section id="casebook" class="wrap book" aria-label="Paired flight examples" hidden>
+      <aside>
+        <label class="search"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 4.5 4.5"/></svg><input id="query" type="search" aria-label="Search pairs" placeholder="Search…"></label>
+        <select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select>
+        <div class="list-heading"><span>Case pairs</span><span id="count" aria-live="polite"></span></div>
+        <div id="pairs" aria-label="Case pairs"></div>
+        <select id="mobile-case" aria-label="Choose case pair"></select>
+      </aside>
+      <div class="content">
+        <div id="empty" hidden><h2>No matching pairs</h2><button id="clear">Clear filters</button></div>
+        <div id="detail">
+          <div class="row">
+            <div>
+              <div class="eyebrow" id="label"></div>
+              <h2 id="title" aria-live="polite"></h2>
+            </div>
+            <div class="paging">
+              <button id="prev" aria-label="Previous pair"><svg viewBox="0 0 20 20"><path d="M16 10H4m6-6-6 6 6 6"/></svg></button>
+              <button id="next" aria-label="Next pair"><svg viewBox="0 0 20 20"><path d="M4 10h12m-6-6 6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="switch" role="group" aria-label="Example format">
+              <button id="mcp" aria-pressed="true">MCP</button>
+              <button id="rest" aria-pressed="false">REST</button>
+            </div>
+            <button id="reveal" aria-pressed="true">Hide answers</button>
+          </div>
+          <div id="comparison"></div>
+          <div id="why">
+            <h3>What changed</h3>
+            <p id="explanation"></p>
+            <a id="reference" href="https://ignav.com/docs/mcp">MCP tool reference ↗</a>
+          </div>
+          <p id="blind" hidden>Compare both prompts, then reveal the expected decisions to check your answer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="score" class="wrap section">
+      <div class="labelled">
+        <div class="eyebrow">Offline scorer</div>
+        <h2>Score a run</h2>
+        <p>Paste one prediction per line, or open a JSONL file. All scoring happens in this browser. Missing cases count as misses.</p>
+        <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals#run-an-evaluation">How to make predictions ↗</a>
+      </div>
+      <div class="runner">
+        <label for="input">Predictions in JSONL</label>
+        <textarea id="input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{"id":"02a","name":"search_airports","arguments":{"query":"HND"}}'></textarea>
+        <div class="actions">
+          <button id="run" class="primary" disabled>Score predictions</button>
+          <button id="load">Open file</button><input type="file" id="file" accept=".jsonl,.ndjson,.txt" hidden>
+          <button id="sample">Try sample</button>
+          <button id="reset" hidden>Clear</button>
+        </div>
+        <div id="output" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="method" class="wrap section">
+      <div class="labelled">
+        <div class="eyebrow">Dataset v1.0</div>
+        <h2>Method</h2>
+        <p>Ignav made this synthetic test set for developers building travel assistants. The cases contain no traveler records or observed fares.</p>
+        <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/LICENSE">MIT license ↗</a>
+      </div>
+      <article>
+        <h3>One decision at a time</h3>
+        <p>Give the assistant a single prompt, the <a href="protocol.txt">instructions</a> and four <a href="tools.json">tool schemas</a>. Use a fresh session for each prompt. Capture the proposed next action without executing it. All dates use a fixed reference day of January 4, 2027.</p>
+        <p>For example, a request to fly nonstop on March 8 needs an <a href="https://ignav.com/docs/search">itinerary search</a> with <code>max_stops</code> set to zero. If the traveler instead asks which day costs least from March 8 through 14, use a <a href="https://ignav.com/docs/cheapest-dates">fare calendar</a> with the same stop limit.</p>
+        <h3>Two decisions can both matter</h3>
+        <p>The scorer checks the action name and all arguments. A pair passes only when both decisions pass. It accepts equivalent shorthand routes, per-leg stop caps, explicit defaults and reordered airline lists. It preserves the order of legs. The <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/docs/score.mjs">comparison code</a> defines the full rules.</p>
+        <p>Of 100 cases, 82 expect one of the <a href="https://ignav.com/docs/mcp">four Ignav MCP tools</a>. Ten ask for clarification and eight answer from the prompt. The two local labels, <code>clarify</code> and <code>respond</code>, help test whether an assistant can avoid unnecessary requests.</p>
+        <h3>What the score covers</h3>
+        <p>These cases measure a single decision under a defined policy. They cannot tell you whether a fare is available, a checkout works or an assistant handles a full conversation. Test other tool contracts with a separate mapping. The REST previews show equivalent request shapes using the <a href="https://ignav.com/openapi.json">OpenAPI schema</a>.</p>
+      </article>
+    </section>
+  </main>
+  <footer><div class="wrap row"><span>Flight tool-calling evals · Ignav</span><a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals">Source &amp; tests ↗</a></div></footer>
+</body>
+</html>
