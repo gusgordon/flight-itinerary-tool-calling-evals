@@ -25,6 +25,12 @@ The scorer checks the **action name**, the **complete decision** and whether **b
 
 Run `node eval.mjs audit` to test five ways of handling argument values. Removing falsy fields at every depth leaves all 100 action names intact but only 86 complete matches. [Inspect the affected requests](https://gusgordon.github.io/flight-itinerary-tool-calling-evals/argument-audit/) to see how a same-day return can become a one-way search.
 
+## Test flight search in LlamaIndex
+
+[Trace a flight request](https://gusgordon.github.io/flight-itinerary-tool-calling-evals/llamaindex/) through LlamaIndex. The MCP adapter preserves all explicit arguments for the 82 tool calls. The four smaller Python helpers accept 29 after mapping airport queries and calendar ranges. For example, a [nonstop search](https://ignav.com/docs/filtering) needs `max_stops=0`, which the helper signature lacks.
+
+Run `uv run llamaindex.py` with Python 3.11 or newer. The script installs pinned packages on first use, then replays the decisions offline using a recording MCP client and a simulated HTTP response. Compare the output to [the saved results](docs/llamaindex/results.json). The counts describe argument coverage on the synthetic set. When you connect a [live flight assistant](https://ignav.com/docs/agents), use a server-side key or OAuth and leave checkout to the traveler.
+
 ## What the pairs cover
 
 | Topic | Pairs | Examples |

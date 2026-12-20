@@ -1,0 +1,33 @@
+.filters,.compare { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); gap: 16px }
+.filters > *, .compare > * { min-width: 0 }
+.filters select { margin-top: 6px; text-overflow: ellipsis }
+.lab blockquote { padding-left: 14px; border-left: 3px solid #739cff; margin: 26px 0; font-size: 20px }
+.where { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px }
+.where code { color: var(--blue); font-size: 14px; font-weight: bold }
+#status { margin: 12px 0 5px; padding: 13px 15px; background: #edf4ff; border-radius: 8px; color: #113b92 }
+#status.unsupported { color: #873609; background: #fff1e5 }
+.compare { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.compare > div { display: flex; flex-direction: column }
+.compare .example { flex: 1; margin-top: 9px; padding: 13px; font-size: 13px }
+.compare h3 { font-size: 15px }
+.pager { margin-top: 24px; color: var(--muted) }
+.pager button { font-weight: 600; color: var(--blue); min-height: 38px }
+.pager button:hover:not(:disabled) { text-decoration: underline }
+tfoot { background: #f0f4fa; font-weight: bold }
+.example { line-height: 1.55 }
+section p { overflow-wrap: anywhere }
+@media(max-width: 670px) {
+  .filters,.compare { grid-template-columns: 1fr }
+  .compare { gap: 0 }
+  .example { overflow-x: auto; white-space: pre }
+  .compare .example { white-space: pre-wrap }
+  .lab blockquote { font-size: 17px }
+  .filters select { font-size: 16px }
+  .where,.where code { font-size: 13px }
+  .lab { padding: 15px }
+}
+@media(max-width: 374px) {
+  .where { font-size: 12px }
+  .bar .source { display: none }
+  .intro .eyebrow { letter-spacing: .025em }
+}

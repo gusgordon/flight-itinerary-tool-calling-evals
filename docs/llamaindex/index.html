@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flight search in LlamaIndex · Python functions or MCP?</title>
+  <meta name="description" content="Compare 82 flight tool calls in LlamaIndex. Inspect captured Python SDK requests, check the MCP arguments and reproduce the results offline with a single command.">
+  <link rel="canonical" href="https://gusgordon.github.io/flight-itinerary-tool-calling-evals/llamaindex/">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../argument-audit/audit.css">
+  <link rel="stylesheet" href="tools.css">
+  <script type="module" src="explore.mjs"></script>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "url":"https://gusgordon.github.io/flight-itinerary-tool-calling-evals/llamaindex/",
+    "headline":"Flight search in LlamaIndex with Python functions or MCP",
+    "datePublished":"2026-12-20",
+    "author":{"@type":"Organization","name":"Ignav","url":"https://ignav.com/"},
+    "isBasedOn":{"@type":"Dataset","name":"Flight itinerary tool-calling evals","url":"https://gusgordon.github.io/flight-itinerary-tool-calling-evals/"},
+    "hasPart":{"@type":"SoftwareSourceCode","name":"LlamaIndex replay","codeRepository":"https://github.com/gusgordon/flight-itinerary-tool-calling-evals","programmingLanguage":"Python"}
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="https://ignav.com/"><img width="30" height="30" alt="" src="../mark.svg">Ignav</a>
+      <nav aria-label="Main"><a href="../">Casebook</a><a href="#setup">Setup</a></nav>
+      <a class="source" href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/llamaindex.py">Python <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">Flight tool-calling evals &nbsp; / &nbsp; 20 Dec 2026</p>
+      <h1>Flight search in LlamaIndex</h1>
+      <p>“Find me a nonstop flight” sounds simple. The assistant needs a way to send <code>max_stops=0</code>. Ignav’s four Python helpers and its four MCP tools share names, but they accept different inputs.</p>
+    </div>
+    <section id="results" aria-labelledby="result">
+      <h2 id="result">Which interface fits a travel assistant?</h2>
+      <p>Use <a href="https://ignav.com/docs/mcp">Ignav’s MCP tools</a> for a multi-city trip, a nonstop filter or a price ceiling. Use the small Python helpers for a limited set of simple searches, such as a fare calendar with a fixed length of stay.</p>
+      <table>
+        <caption>82 example calls replayed through LlamaIndex</caption>
+        <thead><tr><th scope="col">Task</th><th scope="col">Calls</th><th scope="col">MCP fits</th><th scope="col">Helper fits</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Find an airport</th><td>5</td><td>5</td><td>4</td></tr>
+          <tr><th scope="row">Compare dates</th><td>20</td><td>20</td><td>8</td></tr>
+          <tr><th scope="row">Search flights</th><td>47</td><td>47</td><td>11</td></tr>
+          <tr><th scope="row">Get booking links</th><td>10</td><td>10</td><td>6</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>82</td><td>82</td><td>29</td></tr></tfoot>
+      </table>
+      <p>A call fits when we can send every explicit argument. We translate the airport field <code>query</code> to <code>q</code> and split <code>departure_date_range</code> into <code>start</code> and <code>end</code>. We stop if a helper lacks any other field, even when omitting it might give the same default.</p>
+      <p><strong>A matching request can give a shorter list.</strong> In all 11 flight searches that fit the helper, it kept five of twelve simulated itineraries. The MCP schema sets a default limit of ten. For a traveler comparing a wider set, choose the limit explicitly.</p>
+    </section>
+    <section id="inspect-call" aria-labelledby="inspect-title">
+      <h2 id="inspect-title">Trace a traveler’s request</h2>
+      <p>Start with a nonstop flight. Switch to case 11b to see how a same-day return reaches the API. The examples come from <a href="results.json">recorded test results</a>. This page makes no flight searches.</p>
+      <div class="lab" hidden>
+        <div class="filters">
+          <div><label for="filter">Show</label><select id="filter"></select></div>
+          <div><label for="choice">Test case</label><select id="choice"></select></div>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <blockquote id="prompt"></blockquote>
+          <div class="where"><code id="tool"></code><a id="pair" href="../">See pair ↗</a></div>
+          <p id="status"></p>
+        </div>
+        <div class="compare">
+          <div><h3>MCP arguments</h3><pre class="example" id="call"></pre></div>
+          <div><h3 id="output-title">Python helper</h3><pre class="example" id="output"></pre></div>
+        </div>
+        <div class="where pager"><button id="prev" type="button">← Previous</button><span id="position"></span><button id="next" type="button">Next →</button></div>
+      </div>
+      <p id="fallback">The <a href="../cases.jsonl">case file</a> uses the same request IDs as the results. Match the two files by ID to inspect the examples offline.</p>
+      <p>The most frequent unsupported field was <code>legs</code>, present in 13 calls. The <a href="https://ignav.com/docs/search">flexible search API</a> accepts up to four legs. Another example is <code>allow_third_party</code>. On an <code>ignav_id</code> lookup, omitting this field inherits the search setting. A traveler’s airline-only choice can require an explicit <code>false</code>. See <a href="https://ignav.com/docs/booking-links">booking link options</a>.</p>
+    </section>
+    <section id="setup" aria-labelledby="install">
+      <h2 id="install">Reproduce the comparison</h2>
+      <p>With Python 3.11 or newer and <a href="https://docs.astral.sh/uv/">uv</a>, download the public casebook and run the replay. The script declares its dependencies. Once installed, the test runs offline without an API key or language model.</p>
+      <pre class="example"><code>git clone https://github.com/gusgordon/flight-itinerary-tool-calling-evals.git
+cd flight-itinerary-tool-calling-evals
+uv run llamaindex.py &gt; results.json
+cmp results.json docs/llamaindex/results.json</code></pre>
+      <p>The <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/llamaindex.py">Python replay</a> takes the expected decisions from 100 synthetic requests. It skips 18 local clarifications and answers. For the other 82, it validates the inputs strictly, preserves only supplied fields and checks what each adapter sends.</p>
+      <h3>Option 1 · Load the MCP tools</h3>
+      <p>For a server-side integration, install <a href="https://pypi.org/project/llama-index-tools-mcp/0.7.0/">llama-index-tools-mcp 0.7.0</a>. This async example lists the tools over Streamable HTTP. Keep the client open while your agent uses the tools. Close it when finished.</p>
+      <pre class="example"><code>import asyncio
+import os
+from llama_index.tools.mcp import BasicMCPClient, McpToolSpec
+
+async def main():
+    client = BasicMCPClient(
+        "https://ignav.com/mcp",
+        headers={"X-Api-Key": os.environ["IGNAV_API_KEY"]},
+        timeout=60,
+    )
+    try:
+        tools = await McpToolSpec(client=client).to_tool_list_async()
+        print([tool.metadata.name for tool in tools])
+    finally:
+        await client.http_client.aclose()
+
+asyncio.run(main())</code></pre>
+      <h3>Option 2 · Wrap the Python helpers</h3>
+      <p>The <a href="https://pypi.org/project/ignav/0.1.0/">Ignav Python package</a> includes the four functions. Wrap each one in a LlamaIndex <a href="https://developers.llamaindex.ai/python/framework/module_guides/deploying/agents/tools/">FunctionTool</a>. Check its fields before dispatch. The example inspects the schema without running a search.</p>
+      <pre class="example"><code>from ignav.tools import flight_tools
+from llama_index.core.tools import FunctionTool
+
+tools = {
+    fn.__name__: FunctionTool.from_defaults(fn=fn)
+    for fn in flight_tools()
+}
+flight = tools["search_flights"]
+print(list(flight.metadata.fn_schema.model_fields))</code></pre>
+      <p>Both setup snippets use a server-side <a href="https://ignav.com/docs/authentication">API key</a> from <code>IGNAV_API_KEY</code>. Keep the key out of model prompts and browser code. Before enabling live calls, review <a href="https://ignav.com/pricing">usage prices</a> and decide when an <a href="https://ignav.com/docs/solutions/ai-travel-tools">assistant should request a booking link</a>.</p>
+    </section>
+    <section aria-labelledby="scope">
+      <h2 id="scope">What the numbers mean</h2>
+      <p>These cases deliberately include uncommon constraints. The counts describe this test set. They give no estimate of real traveler demand or model accuracy. We verified the four published schemas against live tool discovery on December 20, 2026. The replay records MCP arguments before network transport and Python requests before HTTP. It never checks live fares, server acceptance or checkout success.</p>
+      <p>The results apply to Ignav 0.1.0, LlamaIndex Core 0.14.26 and the MCP integration 0.7.0. Custom <code>FunctionTool</code> definitions can expose other parameters. To try different travel dates, use the <a href="https://ignav.com/playground">flight API playground</a>.</p>
+    </section>
+  </main>
+  <footer><div class="wrap row"><span>Flight tool-calling evals · Ignav</span><a href="../argument-audit/">Zero and false ↗</a></div></footer>
+</body>
+</html>
