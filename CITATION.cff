@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+type: dataset
+title: "Flight itinerary tool-calling evals"
+message: >-
+  Cite the version of the case set you evaluated. Report any changes to the decision rules or scoring.
+authors:
+  - name: Ignav
+    website: https://ignav.com/
+version: "1.0.0"
+date-released: "2026-12-20"
+commit: 76a880abbe72a0cd062d5d7edd3639b94353fbb2
+license: MIT
+repository-code: https://github.com/gusgordon/flight-itinerary-tool-calling-evals
+url: https://gusgordon.github.io/flight-itinerary-tool-calling-evals/
+abstract: >-
+  One hundred synthetic traveler requests in 50 pairs. Each case specifies
+  one expected next action for a flight assistant. The benchmark covers
+  airport lookups, fare calendars, exact itineraries, checkout handoffs,
+  clarification and answers that need no tool.
+keywords:
+  - flight search
+  - tool calling
+  - evaluation
+  - MCP
