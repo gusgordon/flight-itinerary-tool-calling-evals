@@ -3,11 +3,25 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseLines, score } from './docs/score.mjs'
+import { audit } from './docs/argument-audit/experiment.mjs'
 
 const cases = parseLines(readFileSync('docs/cases.jsonl', 'utf8'))
 const tools = JSON.parse(readFileSync('docs/tools.json', 'utf8'))
 const reference = cases.map(({ id, expected }) => ({ id, ...expected }))
 const run = rows => score(cases, rows, tools)
+
+test('the argument audit distinguishes lost values from scoring differences', () => {
+  for (const [rule, modified, correct, both] of [
+    ['falsy', 15, 86, 40], ['shallow', 10, 91, 43], ['zero', 12, 88, 42],
+    ['false', 3, 98, 48], ['preserve', 0, 100, 50]
+  ]) {
+    const result = audit(cases, tools, rule)
+    assert.deepEqual([result.actions, result.modified, result.correct, result.both], [100, modified, correct, both])
+  }
+  const { dropped } = audit(cases, tools, 'falsy')
+  assert.deepEqual(dropped.filter(d => d.passed).map(d => d.id), ['26b'])
+  assert.equal(dropped.find(d => d.id === '35b').field, 'legs[1].max_stops')
+})
 
 test('every pair has two different decisions and both score correctly', () => {
   for (let i = 0; i < cases.length; i += 2) {

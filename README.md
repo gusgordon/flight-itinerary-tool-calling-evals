@@ -21,6 +21,10 @@ For example, a traveler asks for one-way fare estimates between Madrid and Barce
 
 The scorer checks the **action name**, the **complete decision** and whether **both cases in each pair** pass. It reports the first differing field for each miss. A missing prediction fails its case. Unknown and duplicate IDs are errors. Explicit schema defaults, airline list order, shorthand routes and equivalent per-leg stop limits are normalized. See [the tests](eval.test.mjs) for examples of accepted variants.
 
+## Reproduce a failure
+
+Run `node eval.mjs audit` to test five ways of handling argument values. Removing falsy fields at every depth leaves all 100 action names intact but only 86 complete matches. [Inspect the affected requests](https://gusgordon.github.io/flight-itinerary-tool-calling-evals/argument-audit/) to see how a same-day return can become a one-way search.
+
 ## What the pairs cover
 
 | Topic | Pairs | Examples |

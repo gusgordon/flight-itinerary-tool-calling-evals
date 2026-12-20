@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How a flight search loses its nonstop filter · Ignav</title>
+  <meta name="description" content="A reproducible experiment with 100 synthetic flight requests. See how dropping zero and false changes stop limits, return dates and seller choices in MCP calls.">
+  <link rel="canonical" href="https://gusgordon.github.io/flight-itinerary-tool-calling-evals/argument-audit/">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="audit.css">
+  <script type="module" src="audit.mjs"></script>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "url":"https://gusgordon.github.io/flight-itinerary-tool-calling-evals/argument-audit/",
+    "headline":"How a flight search loses its nonstop filter",
+    "datePublished":"2026-12-20",
+    "author":{"@type":"Organization","name":"Ignav","url":"https://ignav.com/"},
+    "isBasedOn":{"@type":"Dataset","name":"Flight itinerary tool-calling evals","url":"https://gusgordon.github.io/flight-itinerary-tool-calling-evals/"},
+    "hasPart":{"@type":"SoftwareSourceCode","name":"Argument audit","codeRepository":"https://github.com/gusgordon/flight-itinerary-tool-calling-evals","programmingLanguage":"JavaScript"}
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#findings">Skip to findings</a>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="https://ignav.com/"><img width="30" height="30" alt="" src="../mark.svg">Ignav</a>
+      <nav aria-label="Main"><a href="../">Casebook</a><a href="#reproduce">Reproduce</a></nav>
+      <a class="source" href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">Flight tool-calling evals &nbsp; / &nbsp; 20 Dec 2026</p>
+      <h1>How a flight search loses its nonstop filter</h1>
+      <p>A traveler asks for a nonstop flight. The assistant chooses the right tool and sets <code>max_stops</code> to <strong>0</strong>. Then a line of code removes every value that looks empty. The API gets a search with no stop limit.</p>
+    </div>
+    <section id="findings" aria-labelledby="result">
+      <h2 id="result">100 correct actions, 86 complete matches</h2>
+      <p>We removed every falsy value from the arguments of 100 synthetic decisions. That dropped a field from 15 of them. Fourteen failed the full comparison, even though every action name still matched. Try a different rule to see what survives.</p>
+      <div class="lab" hidden>
+        <div class="row">
+          <label for="rule">Which fields should the adapter drop?</label>
+          <select id="rule">
+            <option value="falsy">Every falsy value, at any depth</option>
+            <option value="shallow">Falsy values at the top level</option>
+            <option value="zero">Only numeric zeros</option>
+            <option value="false">Only false booleans</option>
+            <option value="preserve">None of the supplied fields</option>
+          </select>
+        </div>
+        <p id="summary" aria-live="polite"></p>
+        <div id="grid" role="img" aria-label="Case results by topic"></div>
+        <ul class="key">
+          <li><i></i>Intact</li>
+          <li><i class="default"></i>Matches default</li>
+          <li><i class="miss"></i>Mismatch</li>
+        </ul>
+        <div id="inspect">
+          <label for="case">Inspect a changed request</label>
+          <select id="case"></select>
+          <div id="detail" aria-live="polite">
+            <blockquote id="question"></blockquote>
+            <pre id="lost"></pre>
+            <div class="row"><span id="outcome"></span><a id="pair">Compare the pair ↗</a></div>
+          </div>
+        </div>
+      </div>
+      <p id="static-note">The full results below are available without JavaScript.</p>
+    </section>
+    <section>
+      <h2>Three ways a trip changes</h2>
+      <h3>The middle leg can now include a stop</h3>
+      <p>In <a href="../#pair-35">case 35b</a>, the traveler allows up to one stop on a three-leg trip, except between Las Vegas and Chicago. Removing <code>legs[1].max_stops: 0</code> lets that leg inherit the trip limit of one. The <a href="https://ignav.com/docs/search">per-leg override</a> is the only field that keeps this segment nonstop.</p>
+      <h3>A same-day return becomes a one-way trip</h3>
+      <p><a href="../#pair-11">Case 11b</a> compares Madrid–Barcelona departures for travelers who want to fly home the same day. The <a href="https://ignav.com/docs/cheapest-dates">fare calendar</a> uses <code>stay_days: 0</code> for that. Omitting the field produces one-way estimates, which answer a different question.</p>
+      <h3>A traveler changes their mind about agencies</h3>
+      <p>The original search in <a href="../#pair-43">case 43b</a> allowed third-party sellers. The traveler now wants to exclude them. A <a href="https://ignav.com/docs/booking-links">booking lookup by itinerary ID</a> inherits the earlier choice unless the client sends <code>allow_third_party: false</code>.</p>
+    </section>
+    <section>
+      <h2>Why 15 changes caused 14 mismatches</h2>
+      <p>In <a href="../#pair-26">case 26b</a>, the same seller flag appears on a new flight search. There, <code>false</code> is already the default. The scorer treats its omission as equivalent. Two other cases lose midnight as an explicit lower bound. Their upper bounds are still 05:59, so the time window can remain the same in practice. The scorer counts both omissions because it checks the requested <a href="https://ignav.com/docs/filtering">local-hour filters</a>.</p>
+      <p>A mismatch tells you exactly where to look. It cannot establish that the available flights or prices would change. We ran no model and requested no live fares.</p>
+      <table>
+        <caption>Five ways to process the same 100 decisions</caption>
+        <thead><tr><th scope="col">Remove</th><th scope="col">Changed</th><th scope="col">Correct</th><th scope="col">Pairs passed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">All falsy values</th><td>15</td><td>86</td><td>40 / 50</td></tr>
+          <tr><th scope="row">Top-level falsy values</th><td>10</td><td>91</td><td>43 / 50</td></tr>
+          <tr><th scope="row">Numeric zeros</th><td>12</td><td>88</td><td>42 / 50</td></tr>
+          <tr><th scope="row">False booleans</th><td>3</td><td>98</td><td>48 / 50</td></tr>
+          <tr><th scope="row">Nothing</th><td>0</td><td>100</td><td>50 / 50</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Keep the values the traveler supplied</h2>
+      <p>In JavaScript, serialize a validated arguments object directly. <code>JSON.stringify</code> omits object properties set to <code>undefined</code> and preserves explicit zero, false and null values. In Python, use <code>json.dumps</code> on the same validated structure.</p>
+      <pre class="example"><code>const trip = { max_stops: 0, allow_third_party: false }
+const sent = JSON.parse(JSON.stringify(trip))
+console.assert(sent.max_stops === 0)
+console.assert(sent.allow_third_party === false)</code></pre>
+      <p>Capture what the client would actually send. Check the serialized body against the expected fields in a test before using it with a live tool.</p>
+    </section>
+    <section id="reproduce">
+      <h2>Reproduce the experiment</h2>
+      <p>Download the <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals">project</a> and run these commands in its root with Node.js 20 or newer. They use the bundled fixtures and need no account or API key.</p>
+      <pre class="example"><code>node --test eval.test.mjs
+node eval.mjs audit</code></pre>
+      <p>We start from the <a href="../cases.jsonl">reference decisions</a> for 50 pairs of prompts. Each pair passes when both variants pass. Of the 100 decisions, 82 call one of the <a href="https://ignav.com/docs/mcp">four flight tools</a>. The remaining 18 ask for missing information or answer locally.</p>
+      <p>The <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/docs/argument-audit/experiment.mjs">experiment</a> filters object properties, including those inside individual legs, while keeping every array element in order. It uses the <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/docs/score.mjs">same scorer as the casebook</a>. The test set deliberately includes edge cases, so the percentages describe this set alone.</p>
+    </section>
+  </main>
+  <footer><div class="wrap row"><span>Ignav · Flight tool-calling evals</span><a href="../">Browse the cases ↗</a></div></footer>
+</body>
+</html>
