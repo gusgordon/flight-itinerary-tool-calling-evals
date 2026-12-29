@@ -252,7 +252,7 @@ function runner(cases, tools) {
     run()
     output.prepend(make('p', 'Demo only. Four predictions with one deliberate mistake in 01b.'))
   }
-  el('run').disabled = false
+  for (const id of ['run', 'load', 'sample']) el(id).disabled = false
 }
 
 async function start() {

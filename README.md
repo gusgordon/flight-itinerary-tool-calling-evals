@@ -45,6 +45,8 @@ The 82 tool calls use the [Ignav MCP contract](https://ignav.com/docs/mcp) captu
 
 Run `node eval.mjs rest` to see equivalent offline REST examples for the [OpenAPI contract](https://ignav.com/openapi.json). Local decisions have a null request. An airport query maps to `q`. Apply the MCP result cap in the REST client, outside the request body.
 
+For award travel, use the separate [144-prompt evaluation](https://github.com/gusgordon/ignav-skill/tree/main/examples/flight-itinerary-tool-calling-evals). It covers all seven MCP tools, including award searches, calendars and redemption links, and comes with a Python scorer.
+
 ## Scope and reproducibility
 
 Ignav created this English-language dataset to test integrations with its flight tools. All scenarios are synthetic. The set measures single-step choices against one policy. It does not measure fares, route availability, overall travel advice or end-to-end booking success.
