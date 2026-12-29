@@ -114,21 +114,21 @@
       <div class="labelled">
         <div class="eyebrow">Dataset v1.0</div>
         <h2>Method</h2>
-        <p>Ignav made this synthetic test set for developers building travel assistants. The cases contain no traveler records or observed fares.</p>
+        <p>50 pairs of synthetic requests. Each pair changes one detail of a trip.</p>
         <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/LICENSE">MIT license ↗</a>
       </div>
       <article>
         <h3>One decision at a time</h3>
         <p>Give the assistant a single prompt, the <a href="protocol.txt">instructions</a> and four <a href="tools.json">tool schemas</a>. Use a fresh session for each prompt. Capture the proposed next action without executing it. All dates use a fixed reference day of January 4, 2027.</p>
         <p>For example, a request to fly nonstop on March 8 needs an <a href="https://ignav.com/docs/search">itinerary search</a> with <code>max_stops</code> set to zero. If the traveler instead asks which day costs least from March 8 through 14, use a <a href="https://ignav.com/docs/cheapest-dates">fare calendar</a> with the same stop limit.</p>
-        <h3>Two decisions can both matter</h3>
+        <h3>How a pair passes</h3>
         <p>The scorer checks the action name and all arguments. A pair passes only when both decisions pass. It accepts equivalent shorthand routes, per-leg stop caps, explicit defaults and reordered airline lists. It preserves the order of legs. The <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/docs/score.mjs">comparison code</a> defines the full rules.</p>
-        <p>What if the assistant picks the right tool but its client drops a zero? <a href="argument-audit/">Try five ways of handling zero and false</a> on these 100 cases and inspect which travel constraints disappear.</p>
-        <p>Building in Python? <a href="llamaindex/">Compare LlamaIndex functions and MCP</a> on the same requests. See what happens to a nonstop filter and a same-day return.</p>
+        <p>Drop the zero in <code>max_stops: 0</code> and a nonstop search can include connections. <a href="argument-audit/">See which other requests change when you drop zero or false</a>.</p>
+        <p><a href="llamaindex/">Compare LlamaIndex functions and MCP</a> on the same requests, including nonstop flights and same-day returns.</p>
         <p>Of 100 cases, 82 expect one of the four <a href="https://ignav.com/docs/mcp">Ignav MCP tools</a> in this dataset. Ten ask for clarification and eight answer from the prompt. The two local labels, <code>clarify</code> and <code>respond</code>, help test whether an assistant can avoid unnecessary requests.</p>
-        <p>Testing award travel too? The <a href="https://github.com/gusgordon/ignav-skill/tree/main/examples/flight-itinerary-tool-calling-evals">144-prompt evaluation</a> covers all seven tools, including award searches, calendars and redemption links. It has its own Python scorer.</p>
-        <h3>What the score covers</h3>
-        <p>These cases measure a single decision under a defined policy. They cannot tell you whether a fare is available, a checkout works or an assistant handles a full conversation. Test other tool contracts with a separate mapping. The REST previews show equivalent request shapes using the <a href="https://ignav.com/openapi.json">OpenAPI schema</a>.</p>
+        <p>For award travel, the <a href="https://github.com/gusgordon/ignav-skill/tree/main/examples/flight-itinerary-tool-calling-evals">144-prompt Python evaluation</a> includes award searches, calendars and redemption links.</p>
+        <h3>Using REST instead of MCP</h3>
+        <p>Open the REST preview for a case to see how the same arguments map to an HTTP request in the <a href="https://ignav.com/openapi.json">OpenAPI schema</a>.</p>
       </article>
     </section>
   </main>

@@ -83,7 +83,7 @@
     <section>
       <h2>Why 15 changes caused 14 mismatches</h2>
       <p>In <a href="../#pair-26">case 26b</a>, the same seller flag appears on a new flight search. There, <code>false</code> is already the default. The scorer treats its omission as equivalent. Two other cases lose midnight as an explicit lower bound. Their upper bounds are still 05:59, so the time window can remain the same in practice. The scorer counts both omissions because it checks the requested <a href="https://ignav.com/docs/filtering">local-hour filters</a>.</p>
-      <p>A mismatch tells you exactly where to look. It cannot establish that the available flights or prices would change. We ran no model and requested no live fares.</p>
+      <p>The test compares the arguments before and after each edit. It runs offline on the 100 expected decisions.</p>
       <table>
         <caption>Five ways to process the same 100 decisions</caption>
         <thead><tr><th scope="col">Remove</th><th scope="col">Changed</th><th scope="col">Correct</th><th scope="col">Pairs passed</th></tr></thead>

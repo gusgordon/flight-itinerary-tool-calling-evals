@@ -120,7 +120,7 @@ print(list(flight.metadata.fn_schema.model_fields))</code></pre>
     </section>
     <section aria-labelledby="scope">
       <h2 id="scope">What the numbers mean</h2>
-      <p>These cases deliberately include uncommon constraints. The counts describe this test set. They give no estimate of real traveler demand or model accuracy. We verified the four published schemas against live tool discovery on December 20, 2026. The replay records MCP arguments before network transport and Python requests before HTTP. It never checks live fares, server acceptance or checkout success.</p>
+      <p>The replay records the arguments just before each client would send the request. It uses the four MCP schemas checked on December 20, 2026. If your app needs a particular filter, check whether it shows up in the outgoing request.</p>
       <p>The results apply to Ignav 0.1.0, LlamaIndex Core 0.14.26 and the MCP integration 0.7.0. Custom <code>FunctionTool</code> definitions can expose other parameters. To try different travel dates, use the <a href="https://ignav.com/playground">flight API playground</a>.</p>
     </section>
   </main>

@@ -1,12 +1,14 @@
 # Flight itinerary tool-calling evals
 
-**100 synthetic traveler requests in 50 pairs.** Test whether an assistant changes its next action when one detail changes. Run the scorer offline with Node.js 20 or newer. It has no package dependencies and needs no account or API key.
+This is a set of [100 synthetic flight requests](docs/cases.jsonl) for testing travel assistants. The requests come in pairs so you can change one detail of a trip and see how it affects the API call.
 
-[Browse the cases and score a run](https://gusgordon.github.io/flight-itinerary-tool-calling-evals/) · [Cases](docs/cases.jsonl) · [Instructions](docs/protocol.txt) · [Tool schemas](docs/tools.json)
+[Browse the cases and score a run](https://gusgordon.github.io/flight-itinerary-tool-calling-evals/) · [Instructions](docs/protocol.txt) · [Tool schemas](docs/tools.json)
 
-For example, a traveler asks for one-way fare estimates between Madrid and Barcelona. Another traveler asks to come back the same day. Both use the [fare calendar](https://ignav.com/docs/cheapest-dates), but only the second request sets `stay_days` to zero. An integration that removes falsy values would change the trip.
+For example, say you’re flying from Madrid to Barcelona and want to come back the same day. The [fare calendar](https://ignav.com/docs/cheapest-dates) takes `stay_days: 0`. Drop that zero and you get one-way fares.
 
 ## Run an evaluation
+
+The scorer runs offline with Node.js 20 or later. There’s nothing else to install.
 
 1. Run `node eval.mjs prompts > prompts.jsonl` to export just the IDs and prompts. Keep each ID outside the model context.
 2. Start a fresh context for each traveler. Supply [the protocol](docs/protocol.txt) and [the tool definitions](docs/tools.json), then ask for one JSON decision. Disable execution. The dates and itinerary IDs are test fixtures.
@@ -29,7 +31,7 @@ Run `node eval.mjs audit` to test five ways of handling argument values. Removin
 
 [Trace a flight request](https://gusgordon.github.io/flight-itinerary-tool-calling-evals/llamaindex/) through LlamaIndex. The MCP adapter preserves all explicit arguments for the 82 tool calls. The four smaller Python helpers accept 29 after mapping airport queries and calendar ranges. For example, a [nonstop search](https://ignav.com/docs/filtering) needs `max_stops=0`, which the helper signature lacks.
 
-Run `uv run llamaindex.py` with Python 3.11 or newer. The script installs pinned packages on first use, then replays the decisions offline using a recording MCP client and a simulated HTTP response. Compare the output to [the saved results](docs/llamaindex/results.json). The counts describe argument coverage on the synthetic set. When you connect a [live flight assistant](https://ignav.com/docs/agents), use a server-side key or OAuth and leave checkout to the traveler.
+Run `uv run llamaindex.py` with Python 3.11 or newer. After installing the pinned packages it replays the requests offline. Compare the outgoing arguments with [the saved results](docs/llamaindex/results.json). For live requests, see [Connecting a flight assistant](https://ignav.com/docs/agents).
 
 ## What the pairs cover
 
@@ -47,9 +49,7 @@ Run `node eval.mjs rest` to see equivalent offline REST examples for the [OpenAP
 
 For award travel, use the separate [144-prompt evaluation](https://github.com/gusgordon/ignav-skill/tree/main/examples/flight-itinerary-tool-calling-evals). It covers all seven MCP tools, including award searches, calendars and redemption links, and comes with a Python scorer.
 
-## Scope and reproducibility
-
-Ignav created this English-language dataset to test integrations with its flight tools. All scenarios are synthetic. The set measures single-step choices against one policy. It does not measure fares, route availability, overall travel advice or end-to-end booking success.
+## Tests
 
 Run `node --test eval.test.mjs` for the reference checks. To preview the case browser, serve the `docs` directory over HTTP, for example with `uv run --no-project python -m http.server 8173 --bind 127.0.0.1 --directory docs`. The browser and CLI use the same scorer.
 
