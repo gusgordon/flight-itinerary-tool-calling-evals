@@ -102,8 +102,8 @@
         <textarea id="input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{"id":"02a","name":"search_airports","arguments":{"query":"HND"}}'></textarea>
         <div class="actions">
           <button id="run" class="primary" disabled>Score predictions</button>
-          <button id="load">Open file</button><input type="file" id="file" accept=".jsonl,.ndjson,.txt" hidden>
-          <button id="sample">Try sample</button>
+          <button id="load" disabled>Open file</button><input type="file" id="file" accept=".jsonl,.ndjson,.txt" hidden>
+          <button id="sample" disabled>Try sample</button>
           <button id="reset" hidden>Clear</button>
         </div>
         <div id="output" aria-live="polite"></div>
@@ -125,7 +125,8 @@
         <p>The scorer checks the action name and all arguments. A pair passes only when both decisions pass. It accepts equivalent shorthand routes, per-leg stop caps, explicit defaults and reordered airline lists. It preserves the order of legs. The <a href="https://github.com/gusgordon/flight-itinerary-tool-calling-evals/blob/main/docs/score.mjs">comparison code</a> defines the full rules.</p>
         <p>What if the assistant picks the right tool but its client drops a zero? <a href="argument-audit/">Try five ways of handling zero and false</a> on these 100 cases and inspect which travel constraints disappear.</p>
         <p>Building in Python? <a href="llamaindex/">Compare LlamaIndex functions and MCP</a> on the same requests. See what happens to a nonstop filter and a same-day return.</p>
-        <p>Of 100 cases, 82 expect one of the <a href="https://ignav.com/docs/mcp">four Ignav MCP tools</a>. Ten ask for clarification and eight answer from the prompt. The two local labels, <code>clarify</code> and <code>respond</code>, help test whether an assistant can avoid unnecessary requests.</p>
+        <p>Of 100 cases, 82 expect one of the four <a href="https://ignav.com/docs/mcp">Ignav MCP tools</a> in this dataset. Ten ask for clarification and eight answer from the prompt. The two local labels, <code>clarify</code> and <code>respond</code>, help test whether an assistant can avoid unnecessary requests.</p>
+        <p>Testing award travel too? The <a href="https://github.com/gusgordon/ignav-skill/tree/main/examples/flight-itinerary-tool-calling-evals">144-prompt evaluation</a> covers all seven tools, including award searches, calendars and redemption links. It has its own Python scorer.</p>
         <h3>What the score covers</h3>
         <p>These cases measure a single decision under a defined policy. They cannot tell you whether a fare is available, a checkout works or an assistant handles a full conversation. Test other tool contracts with a separate mapping. The REST previews show equivalent request shapes using the <a href="https://ignav.com/openapi.json">OpenAPI schema</a>.</p>
       </article>
